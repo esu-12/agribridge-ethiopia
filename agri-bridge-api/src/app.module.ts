@@ -14,6 +14,7 @@ import { MarketPricesModule } from './market-prices/market-prices.module';
 import { MarketplaceModule } from './marketplace/marketplace.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { UsersModule } from './users/users.module';
+import { ExtensionServicesModule } from './extension-services/extension-services.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { UsersModule } from './users/users.module';
     MarketPricesModule,
     CropReportsModule,
     NotificationsModule,
+    ExtensionServicesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
