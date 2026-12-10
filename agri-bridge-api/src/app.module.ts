@@ -16,6 +16,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { UsersModule } from './users/users.module';
 import { ExtensionServicesModule } from './extension-services/extension-services.module';
 import { AgriculturalInputsModule } from './agricultural-inputs/agricultural-inputs.module';
+import { TransportModule } from './transport/transport.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { AgriculturalInputsModule } from './agricultural-inputs/agricultural-inp
     NotificationsModule,
     ExtensionServicesModule,
     AgriculturalInputsModule,
+    TransportModule,
   ],
   controllers: [AppController],
   providers: [AppService],
