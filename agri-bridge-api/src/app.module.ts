@@ -19,6 +19,7 @@ import { AgriculturalInputsModule } from './agricultural-inputs/agricultural-inp
 import { TransportModule } from './transport/transport.module';
 import { CooperativesModule } from './cooperatives/cooperatives.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
     TransportModule,
     CooperativesModule,
     AnalyticsModule,
+    AiAssistantModule,
   ],
   controllers: [AppController],
   providers: [AppService],
