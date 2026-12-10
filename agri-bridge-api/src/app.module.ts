@@ -17,6 +17,7 @@ import { UsersModule } from './users/users.module';
 import { ExtensionServicesModule } from './extension-services/extension-services.module';
 import { AgriculturalInputsModule } from './agricultural-inputs/agricultural-inputs.module';
 import { TransportModule } from './transport/transport.module';
+import { CooperativesModule } from './cooperatives/cooperatives.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { TransportModule } from './transport/transport.module';
     ExtensionServicesModule,
     AgriculturalInputsModule,
     TransportModule,
+    CooperativesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
