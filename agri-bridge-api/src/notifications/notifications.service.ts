@@ -6,17 +6,34 @@ import {
   Notification,
 } from './entities/notification.entity';
 import { CreateNotificationDto } from './dto/create-notification.dto';
+import { NotificationsGateway } from './notifications/notifications.gateway';
 
 @Injectable()
 export class NotificationsService {
   constructor(
     @InjectRepository(Notification)
     private readonly notificationsRepository: Repository<Notification>,
+    private readonly notificationsGateway: NotificationsGateway,
   ) {}
 
   async create(dto: CreateNotificationDto): Promise<Notification> {
     const notification = this.notificationsRepository.create(dto);
-    return this.notificationsRepository.save(notification);
+
+    const savedNotification =
+      await this.notificationsRepository.save(notification);
+
+    this.notificationsGateway.sendToUser(
+      savedNotification.userId,
+      {
+        id: savedNotification.id,
+        type: savedNotification.type,
+        title: savedNotification.title,
+        message: savedNotification.message,
+        createdAt: savedNotification.createdAt,
+      },
+    );
+
+    return savedNotification;
   }
 
   async findMyNotifications(userId: string): Promise<Notification[]> {
