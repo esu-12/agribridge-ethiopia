@@ -20,6 +20,7 @@ import { TransportModule } from './transport/transport.module';
 import { CooperativesModule } from './cooperatives/cooperatives.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
+import { CommunityModule } from './community/community.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
     CooperativesModule,
     AnalyticsModule,
     AiAssistantModule,
+    CommunityModule,
   ],
   controllers: [AppController],
   providers: [AppService],
