@@ -21,6 +21,7 @@ import { CooperativesModule } from './cooperatives/cooperatives.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
 import { CommunityModule } from './community/community.module';
+import { WeatherModule } from './weather/weather.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { CommunityModule } from './community/community.module';
     AnalyticsModule,
     AiAssistantModule,
     CommunityModule,
+    WeatherModule,
   ],
   controllers: [AppController],
   providers: [AppService],
