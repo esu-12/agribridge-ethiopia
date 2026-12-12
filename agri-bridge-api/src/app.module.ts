@@ -22,6 +22,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
 import { CommunityModule } from './community/community.module';
 import { WeatherModule } from './weather/weather.module';
+import { CropRecommendationsModule } from './crop-recommendations/crop-recommendations.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { WeatherModule } from './weather/weather.module';
     AiAssistantModule,
     CommunityModule,
     WeatherModule,
+    CropRecommendationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
