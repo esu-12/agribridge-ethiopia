@@ -51,6 +51,7 @@ export class MockAiProvider implements AiProvider {
       ].join('\n'),
       provider: 'mock',
       model: 'development-mock-v1',
+      isSimulated: true,
     };
   }
 }

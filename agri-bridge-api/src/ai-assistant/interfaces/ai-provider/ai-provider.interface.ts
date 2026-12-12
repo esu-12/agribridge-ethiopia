@@ -15,6 +15,7 @@ export interface AiProviderResponse {
   answer: string;
   provider: string;
   model: string;
+  isSimulated: boolean;
 }
 
 export interface AiProvider {

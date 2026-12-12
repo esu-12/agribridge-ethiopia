@@ -44,7 +44,7 @@ export class AiAssistantService {
       language,
       provider: response.provider,
       model: response.model,
-      isSimulated: true,
+      isSimulated: response.isSimulated,
     });
 
     const savedConversation =
