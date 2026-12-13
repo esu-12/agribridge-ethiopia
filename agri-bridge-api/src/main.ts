@@ -56,17 +56,21 @@ async function bootstrap() {
     )
     .build();
 
-  const document = SwaggerModule.createDocument(
-    app,
-    swaggerConfig,
-  );
+  const nodeEnv = configService.get<string>('NODE_ENV');
 
-  SwaggerModule.setup('docs', app, document, {
-    useGlobalPrefix: true,
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+  if (nodeEnv !== 'production') {
+    const document = SwaggerModule.createDocument(
+      app,
+      swaggerConfig,
+    );
+
+    SwaggerModule.setup('docs', app, document, {
+      useGlobalPrefix: true,
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
+  }
 
   const port = configService.get<number>('PORT', 3000);
 
