@@ -1,11 +1,13 @@
 
+import { randomUUID } from 'crypto';
+
 import {
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import type { JwtSignOptions } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 
@@ -72,10 +74,14 @@ export class AuthService {
       roles: user.roles,
     };
 
-    const accessToken = await this.jwtService.signAsync(payload);
+    const accessToken =
+      await this.jwtService.signAsync(payload);
 
     const refreshToken = await this.jwtService.signAsync(
-      payload,
+      {
+        ...payload,
+        jti: randomUUID(),
+      },
       {
         secret: this.configService.getOrThrow<string>(
           'JWT_REFRESH_SECRET',
@@ -123,6 +129,7 @@ export class AuthService {
         secret: this.configService.getOrThrow<string>(
           'JWT_REFRESH_SECRET',
         ),
+        algorithms: ['HS256'],
       });
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
@@ -132,7 +139,9 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const user = await this.usersService.findByIdForRefresh(payload.sub);
+    const user = await this.usersService.findByIdForRefresh(
+      payload.sub,
+    );
 
     if (
       !user ||
@@ -148,10 +157,14 @@ export class AuthService {
       roles: user.roles,
     };
 
-    const accessToken = await this.jwtService.signAsync(tokenPayload);
+    const accessToken =
+      await this.jwtService.signAsync(tokenPayload);
 
     const newRefreshToken = await this.jwtService.signAsync(
-      tokenPayload,
+      {
+        ...tokenPayload,
+        jti: randomUUID(),
+      },
       {
         secret: this.configService.getOrThrow<string>(
           'JWT_REFRESH_SECRET',
@@ -166,7 +179,9 @@ export class AuthService {
 
     const newRefreshTokenHash = await argon2.hash(
       newRefreshToken,
-      { type: argon2.argon2id },
+      {
+        type: argon2.argon2id,
+      },
     );
 
     await this.usersService.updateRefreshTokenHash(
@@ -185,7 +200,9 @@ export class AuthService {
     };
   }
 
-  async logout(refreshToken: string): Promise<{ message: string }> {
+  async logout(
+    refreshToken: string,
+  ): Promise<{ message: string }> {
     let payload: { sub: string };
 
     try {
@@ -193,6 +210,7 @@ export class AuthService {
         secret: this.configService.getOrThrow<string>(
           'JWT_REFRESH_SECRET',
         ),
+        algorithms: ['HS256'],
       });
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
@@ -202,26 +220,36 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const user = await this.usersService.findByIdForRefresh(payload.sub);
+    const user = await this.usersService.findByIdForRefresh(
+      payload.sub,
+    );
 
     if (
       !user ||
+      !user.isActive ||
       !user.refreshTokenHash ||
       !(await argon2.verify(user.refreshTokenHash, refreshToken))
     ) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    await this.usersService.updateRefreshTokenHash(user.id, null);
+    await this.usersService.updateRefreshTokenHash(
+      user.id,
+      null,
+    );
 
-    return { message: 'Logged out successfully' };
+    return {
+      message: 'Logged out successfully',
+    };
   }
 
   async getProfile(userId: string) {
     const user = await this.usersService.findById(userId);
 
     if (!user || !user.isActive) {
-      throw new UnauthorizedException('User not found or inactive');
+      throw new UnauthorizedException(
+        'User not found or inactive',
+      );
     }
 
     return {
