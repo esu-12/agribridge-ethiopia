@@ -6,6 +6,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import {
+  mkdtemp,
+  rm,
+  writeFile,
+} from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 import { AuthModule } from '../src/auth/auth.module';
 import { User } from '../src/users/entities/user.entity';
@@ -17,9 +24,14 @@ describe('UploadsController (e2e)', () => {
   let app: INestApplication;
   let jwtService: JwtService;
   let accessToken: string;
+  let temporaryDirectory: string;
+  let imagePath: string;
 
   const testSecret =
     'test-access-secret-with-at-least-thirty-two-characters';
+
+  const filename =
+    '550e8400-e29b-41d4-a716-446655440000.webp';
 
   const testUser = {
     id: '550e8400-e29b-41d4-a716-446655440000',
@@ -37,17 +49,27 @@ describe('UploadsController (e2e)', () => {
   };
 
   beforeAll(async () => {
+    temporaryDirectory = await mkdtemp(
+      join(tmpdir(), 'agribridge-uploads-e2e-'),
+    );
+
+    imagePath = join(temporaryDirectory, filename);
+
+    await writeFile(imagePath, Buffer.from('test-image-content'));
+
     usersService.findById.mockResolvedValue(testUser);
 
     uploadsService.uploadImage.mockResolvedValue({
       message: 'Image uploaded successfully',
-      filename: '550e8400-e29b-41d4-a716-446655440000.webp',
-      url: '/api/v1/uploads/550e8400-e29b-41d4-a716-446655440000.webp',
+      filename,
+      url: `/api/v1/uploads/${filename}`,
       format: 'webp',
       width: 800,
       height: 600,
       size: 12345,
     });
+
+    uploadsService.getImagePath.mockResolvedValue(imagePath);
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
@@ -87,12 +109,21 @@ describe('UploadsController (e2e)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+
     usersService.findById.mockResolvedValue(testUser);
+    uploadsService.getImagePath.mockResolvedValue(imagePath);
   });
 
   afterAll(async () => {
     if (app) {
       await app.close();
+    }
+
+    if (temporaryDirectory) {
+      await rm(temporaryDirectory, {
+        recursive: true,
+        force: true,
+      });
     }
   });
 
@@ -106,9 +137,7 @@ describe('UploadsController (e2e)', () => {
     });
 
     it('should upload an image for an authenticated user', async () => {
-      const imageBuffer = Buffer.from(
-        'fake-image-content',
-      );
+      const imageBuffer = Buffer.from('fake-image-content');
 
       const response = await request(app.getHttpServer() as App)
         .post('/api/v1/uploads/image')
@@ -160,12 +189,26 @@ describe('UploadsController (e2e)', () => {
   describe('GET /api/v1/uploads/:filename', () => {
     it('should reject requests without a JWT', async () => {
       await request(app.getHttpServer() as App)
-        .get(
-          '/api/v1/uploads/550e8400-e29b-41d4-a716-446655440000.webp',
-        )
+        .get(`/api/v1/uploads/${filename}`)
         .expect(401);
 
       expect(uploadsService.getImagePath).not.toHaveBeenCalled();
+    });
+
+    it('should allow an authenticated user to retrieve an image', async () => {
+      await request(app.getHttpServer() as App)
+        .get(`/api/v1/uploads/${filename}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200)
+        .expect('Content-Type', 'image/webp');
+
+      expect(usersService.findById).toHaveBeenCalledWith(
+        testUser.id,
+      );
+
+      expect(uploadsService.getImagePath).toHaveBeenCalledWith(
+        filename,
+      );
     });
   });
 });
