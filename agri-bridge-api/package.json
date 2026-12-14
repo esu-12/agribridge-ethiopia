@@ -47,6 +47,12 @@
     "socket.io": "^4.8.4",
     "typeorm": "^1.1.4"
   },
+
+  "overrides": {
+    "glob": "14.0.9",
+    "minimatch": "11.0.13"
+  },
+
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
     "@nestjs/schematics": "^12.0.0",
