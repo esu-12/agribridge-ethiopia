@@ -1,31 +1,29 @@
+
 import {
   MiddlewareConsumer,
   Module,
   NestModule,
   RequestMethod,
 } from '@nestjs/common';
-
 import {
   APP_FILTER,
   APP_GUARD,
   APP_INTERCEPTOR,
 } from '@nestjs/core';
-
 import {
   ThrottlerGuard,
   ThrottlerModule,
 } from '@nestjs/throttler';
+import { ConfigModule } from '@nestjs/config';
+import * as Joi from 'joi';
 
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { ConfigModule } from '@nestjs/config';
-import * as Joi from 'joi';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
-import { ConfigModule as AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { CropReportsModule } from './crop-reports/crop-reports.module';
 import { FarmersModule } from './farmers/farmers.module';
@@ -53,24 +51,31 @@ import { UploadsModule } from './uploads/uploads.module';
         NODE_ENV: Joi.string()
           .valid('development', 'production', 'test')
           .default('development'),
+
         PORT: Joi.number().default(3000),
+
         DATABASE_URL: Joi.string().allow('').default(''),
+
         JWT_ACCESS_SECRET: Joi.string().min(32).required(),
         JWT_REFRESH_SECRET: Joi.string().min(32).required(),
+
         JWT_ACCESS_EXPIRES_IN: Joi.string().default('15m'),
         JWT_REFRESH_EXPIRES_IN: Joi.string().default('7d'),
-        FRONTEND_URL: Joi.string().uri().default('http://localhost:3000'),
+
+        FRONTEND_URL: Joi.string()
+          .uri()
+          .default('http://localhost:3000'),
+
         AI_PROVIDER: Joi.string()
           .valid('mock', 'openai')
           .default('mock'),
 
-        OPENAI_API_KEY: Joi.string()
-          .when('AI_PROVIDER', {
-            is: 'openai',
-            // oxlint-disable-next-line unicorn/no-thenable -- Joi uses "then" as a conditional schema keyword.
-            then: Joi.string().required().min(1),
-            otherwise: Joi.string().allow('').default(''),
-          }),
+        OPENAI_API_KEY: Joi.string().when('AI_PROVIDER', {
+          is: 'openai',
+          // oxlint-disable-next-line unicorn/no-thenable -- Joi uses "then" as a conditional schema keyword.
+          then: Joi.string().required().min(1),
+          otherwise: Joi.string().allow('').default(''),
+        }),
 
         OPENAI_MODEL: Joi.string().default('gpt-6-luna'),
 
@@ -89,7 +94,6 @@ import { UploadsModule } from './uploads/uploads.module';
       },
     ]),
 
-    AppConfigModule,
     DatabaseModule,
     AuthModule,
     UsersModule,
@@ -109,32 +113,30 @@ import { UploadsModule } from './uploads/uploads.module';
     CropRecommendationsModule,
     UploadsModule,
   ],
-  controllers: [AppController],
-  providers: [
-  AppService,
-  {
-    provide: APP_INTERCEPTOR,
-    useClass: LoggingInterceptor,
-  },
-  {
-    provide: APP_FILTER,
-    useClass: HttpExceptionFilter,
-  },
-  {
-    provide: APP_GUARD,
-    useClass: ThrottlerGuard,
-  },
-],
-})
 
+  controllers: [AppController],
+
+  providers: [
+    AppService,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
+})
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer
-      .apply(RequestIdMiddleware)
-      .forRoutes({
-        path: '*splat',
-        method: RequestMethod.ALL,
-      });
+    consumer.apply(RequestIdMiddleware).forRoutes({
+      path: '*splat',
+      method: RequestMethod.ALL,
+    });
   }
 }
-
