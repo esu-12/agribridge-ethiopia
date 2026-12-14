@@ -24,7 +24,11 @@ export class LoggingInterceptor implements NestInterceptor {
     const startedAt = Date.now();
     const method = request.method;
     const url = request.path;
-    const requestId = request.headers['x-request-id'];
+
+    const requestIdHeader = request.headers['x-request-id'];
+    const requestId = Array.isArray(requestIdHeader)
+      ? requestIdHeader[0] ?? 'unknown'
+      : requestIdHeader ?? 'unknown';
 
     return next.handle().pipe(
       tap({

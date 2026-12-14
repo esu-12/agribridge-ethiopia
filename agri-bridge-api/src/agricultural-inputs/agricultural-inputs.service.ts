@@ -27,14 +27,17 @@ export class AgriculturalInputsService {
     dto: CreateAgriculturalInputDto,
   ): Promise<AgriculturalInput> {
     const agriculturalInput = this.agriculturalInputsRepository.create({
-      ...dto,
+      category: dto.category,
+      name: dto.name,
+      description: dto.description ?? null,
+      quantity: dto.quantity.toString(),
+      unit: dto.unit,
+      pricePerUnit: dto.pricePerUnit.toString(),
+      region: dto.region,
+      zone: dto.zone ?? null,
       supplierId,
       currency: 'ETB',
       status: AgriculturalInputStatus.AVAILABLE,
-      description: dto.description ?? null,
-      zone: dto.zone ?? null,
-      quantity: dto.quantity.toString(),
-      pricePerUnit: dto.pricePerUnit.toString(),
     });
 
     return this.agriculturalInputsRepository.save(agriculturalInput);
@@ -130,15 +133,20 @@ export class AgriculturalInputsService {
     }
 
     Object.assign(agriculturalInput, {
-      ...dto,
-      quantity:
-        dto.quantity !== undefined
-          ? dto.quantity.toString()
-          : agriculturalInput.quantity,
-      pricePerUnit:
-        dto.pricePerUnit !== undefined
-          ? dto.pricePerUnit.toString()
-          : agriculturalInput.pricePerUnit,
+      ...(dto.category !== undefined && { category: dto.category }),
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.description !== undefined && {
+        description: dto.description,
+      }),
+      ...(dto.quantity !== undefined && {
+        quantity: dto.quantity.toString(),
+      }),
+      ...(dto.unit !== undefined && { unit: dto.unit }),
+      ...(dto.pricePerUnit !== undefined && {
+        pricePerUnit: dto.pricePerUnit.toString(),
+      }),
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
     });
 
     return this.agriculturalInputsRepository.save(agriculturalInput);

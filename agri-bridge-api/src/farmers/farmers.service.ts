@@ -24,11 +24,15 @@ export class FarmersService {
     dto: CreateFarmerProfileDto,
   ): Promise<FarmerProfile> {
     const profileData = {
-      ...dto,
-      farmSizeHectares:
-        dto.farmSizeHectares === undefined
-          ? undefined
-          : String(dto.farmSizeHectares),
+      ...(dto.farmName !== undefined && { farmName: dto.farmName }),
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
+      ...(dto.woreda !== undefined && { woreda: dto.woreda }),
+      ...(dto.kebele !== undefined && { kebele: dto.kebele }),
+      ...(dto.farmSizeHectares !== undefined && {
+        farmSizeHectares: String(dto.farmSizeHectares),
+      }),
+      ...(dto.crops !== undefined && { crops: dto.crops }),
     };
 
     let profile = await this.farmerProfilesRepository.findOne({

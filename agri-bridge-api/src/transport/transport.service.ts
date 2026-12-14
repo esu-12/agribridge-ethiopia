@@ -63,9 +63,11 @@ export class TransportService {
     }
 
     const provider = this.providersRepository.create({
-      ...dto,
-      userId,
+      vehicleType: dto.vehicleType,
+      vehicleRegistration: dto.vehicleRegistration,
       capacityTons: dto.capacityTons.toString(),
+      serviceRegions: dto.serviceRegions,
+      userId,
       isAvailable: true,
     });
 
@@ -119,11 +121,18 @@ export class TransportService {
     }
 
     Object.assign(provider, {
-      ...dto,
-      capacityTons:
-        dto.capacityTons !== undefined
-          ? dto.capacityTons.toString()
-          : provider.capacityTons,
+      ...(dto.vehicleType !== undefined && {
+        vehicleType: dto.vehicleType,
+      }),
+      ...(dto.vehicleRegistration !== undefined && {
+        vehicleRegistration: dto.vehicleRegistration,
+      }),
+      ...(dto.capacityTons !== undefined && {
+        capacityTons: dto.capacityTons.toString(),
+      }),
+      ...(dto.serviceRegions !== undefined && {
+        serviceRegions: dto.serviceRegions,
+      }),
     });
 
     return this.providersRepository.save(provider);

@@ -1,6 +1,5 @@
 
 import {
-  BadRequestException,
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';

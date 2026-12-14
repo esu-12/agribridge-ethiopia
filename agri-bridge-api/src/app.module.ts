@@ -67,6 +67,7 @@ import { UploadsModule } from './uploads/uploads.module';
         OPENAI_API_KEY: Joi.string()
           .when('AI_PROVIDER', {
             is: 'openai',
+            // oxlint-disable-next-line unicorn/no-thenable -- Joi uses "then" as a conditional schema keyword.
             then: Joi.string().required().min(1),
             otherwise: Joi.string().allow('').default(''),
           }),

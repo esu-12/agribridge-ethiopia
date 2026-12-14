@@ -1,3 +1,4 @@
+
 import {
   BadRequestException,
   Injectable,
@@ -25,7 +26,11 @@ export class ExtensionServicesService {
     dto: CreateExtensionRequestDto,
   ): Promise<ExtensionRequest> {
     const request = this.requestsRepository.create({
-      ...dto,
+      category: dto.category,
+      subject: dto.subject,
+      description: dto.description,
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
       farmerId,
       expertId: null,
       status: ExtensionRequestStatus.SUBMITTED,

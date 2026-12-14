@@ -1,3 +1,4 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -15,9 +16,14 @@ export class MarketPricesService {
 
   async create(dto: CreateMarketPriceDto): Promise<MarketPrice> {
     const marketPrice = this.marketPricesRepository.create({
-      ...dto,
+      commodity: dto.commodity,
+      marketName: dto.marketName,
+      region: dto.region,
+      ...(dto.zone !== undefined && { zone: dto.zone }),
       price: String(dto.price),
       currency: dto.currency ?? 'ETB',
+      unit: dto.unit,
+      recordedAt: dto.recordedAt,
     });
 
     return this.marketPricesRepository.save(marketPrice);
@@ -48,10 +54,14 @@ export class MarketPricesService {
     const marketPrice = await this.findById(id);
 
     Object.assign(marketPrice, {
-      ...dto,
-      ...(dto.price !== undefined && {
-        price: String(dto.price),
-      }),
+      ...(dto.commodity !== undefined && { commodity: dto.commodity }),
+      ...(dto.marketName !== undefined && { marketName: dto.marketName }),
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
+      ...(dto.price !== undefined && { price: String(dto.price) }),
+      ...(dto.currency !== undefined && { currency: dto.currency }),
+      ...(dto.unit !== undefined && { unit: dto.unit }),
+      ...(dto.recordedAt !== undefined && { recordedAt: dto.recordedAt }),
     });
 
     return this.marketPricesRepository.save(marketPrice);

@@ -1,3 +1,4 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -21,10 +22,15 @@ export class MarketplaceService {
     dto: CreateProductDto,
   ): Promise<Product> {
     const product = this.productsRepository.create({
-      ...dto,
-      sellerId,
+      name: dto.name,
+      description: dto.description,
+      category: dto.category,
       quantity: String(dto.quantity),
+      unit: dto.unit,
       pricePerUnit: String(dto.pricePerUnit),
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
+      sellerId,
       status: ProductStatus.AVAILABLE,
     });
 
@@ -71,13 +77,21 @@ export class MarketplaceService {
     }
 
     Object.assign(product, {
-      ...dto,
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.description !== undefined && {
+        description: dto.description,
+      }),
+      ...(dto.category !== undefined && { category: dto.category }),
       ...(dto.quantity !== undefined && {
         quantity: String(dto.quantity),
       }),
+      ...(dto.unit !== undefined && { unit: dto.unit }),
       ...(dto.pricePerUnit !== undefined && {
         pricePerUnit: String(dto.pricePerUnit),
       }),
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
+      ...(dto.status !== undefined && { status: dto.status }),
     });
 
     return this.productsRepository.save(product);

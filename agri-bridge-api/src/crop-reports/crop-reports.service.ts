@@ -1,3 +1,4 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -21,7 +22,14 @@ export class CropReportsService {
     dto: CreateCropReportDto,
   ): Promise<CropReport> {
     const report = this.cropReportsRepository.create({
-      ...dto,
+      cropName: dto.cropName,
+      type: dto.type,
+      suspectedIssue: dto.suspectedIssue,
+      symptoms: dto.symptoms,
+      ...(dto.severity !== undefined && { severity: dto.severity }),
+      region: dto.region,
+      ...(dto.zone !== undefined && { zone: dto.zone }),
+      ...(dto.woreda !== undefined && { woreda: dto.woreda }),
       farmerId,
       latitude:
         dto.latitude !== undefined ? String(dto.latitude) : null,
@@ -66,7 +74,10 @@ export class CropReportsService {
     const report = await this.findById(id);
 
     Object.assign(report, {
-      ...dto,
+      ...(dto.status !== undefined && { status: dto.status }),
+      ...(dto.expertRecommendation !== undefined && {
+        expertRecommendation: dto.expertRecommendation,
+      }),
       reviewedById: reviewerId,
     });
 

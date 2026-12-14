@@ -60,7 +60,15 @@ export class CooperativesService {
     }
 
     const cooperative = this.cooperativesRepository.create({
-      ...dto,
+      name: dto.name,
+      registrationNumber: dto.registrationNumber,
+      description: dto.description ?? null,
+      region: dto.region,
+      zone: dto.zone ?? null,
+      woreda: dto.woreda ?? null,
+      kebele: dto.kebele ?? null,
+      contactPhone: dto.contactPhone ?? null,
+      contactEmail: dto.contactEmail ?? null,
       createdById: userId,
     });
 

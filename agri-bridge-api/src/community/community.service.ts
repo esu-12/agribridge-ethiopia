@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import {
+  AnnouncementPriority,
   AnnouncementStatus,
   CommunityAnnouncement,
 } from './entities/community-announcement.entity/community-announcement.entity';
@@ -44,7 +45,12 @@ export class CommunityService {
     }
 
     const announcement = this.announcementsRepository.create({
-      ...dto,
+      title: dto.title,
+      content: dto.content,
+      type: dto.type,
+      priority: dto.priority ?? AnnouncementPriority.NORMAL,
+      region: dto.region ?? null,
+      zone: dto.zone ?? null,
       createdById: userId,
       status: AnnouncementStatus.DRAFT,
       publishedAt: null,
@@ -149,11 +155,17 @@ export class CommunityService {
     }
 
     Object.assign(announcement, {
-      ...dto,
-      expiresAt:
-        dto.expiresAt !== undefined
-          ? new Date(dto.expiresAt)
-          : announcement.expiresAt,
+      ...(dto.title !== undefined && { title: dto.title }),
+      ...(dto.content !== undefined && { content: dto.content }),
+      ...(dto.type !== undefined && { type: dto.type }),
+      ...(dto.priority !== undefined && {
+        priority: dto.priority,
+      }),
+      ...(dto.region !== undefined && { region: dto.region }),
+      ...(dto.zone !== undefined && { zone: dto.zone }),
+      ...(dto.expiresAt !== undefined && {
+        expiresAt: new Date(dto.expiresAt),
+      }),
     });
 
     return this.announcementsRepository.save(announcement);
