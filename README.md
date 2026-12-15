@@ -534,3 +534,216 @@ Run tests in a single process:
 ```bash
 npm run test -- --runIn
 ```
+
+## API Endpoint Reference
+
+All REST endpoints use the `/api/v1` prefix.
+
+### Authentication
+
+| Method | Endpoint                | Access        |
+| ------ | ----------------------- | ------------- |
+| POST   | `/api/v1/auth/register` | Public        |
+| POST   | `/api/v1/auth/login`    | Public        |
+| POST   | `/api/v1/auth/refresh`  | Public        |
+| POST   | `/api/v1/auth/logout`   | Public        |
+| GET    | `/api/v1/auth/me`       | Authenticated |
+
+### Farmer Profiles and Farms
+
+All endpoints require the `FARMER` role.
+
+| Method | Endpoint                                | Access |
+| ------ | --------------------------------------- | ------ |
+| POST   | `/api/v1/farmers/profile`               | FARMER |
+| GET    | `/api/v1/farmers/profile`               | FARMER |
+| POST   | `/api/v1/farmers/profile/farms`         | FARMER |
+| GET    | `/api/v1/farmers/profile/farms`         | FARMER |
+| PATCH  | `/api/v1/farmers/profile/farms/:farmId` | FARMER |
+| DELETE | `/api/v1/farmers/profile/farms/:farmId` | FARMER |
+
+### Marketplace Products
+
+| Method | Endpoint                           | Access              |
+| ------ | ---------------------------------- | ------------------- |
+| GET    | `/api/v1/marketplace/products`     | Public              |
+| POST   | `/api/v1/marketplace/products`     | FARMER, COOPERATIVE |
+| GET    | `/api/v1/marketplace/products/my`  | FARMER, COOPERATIVE |
+| GET    | `/api/v1/marketplace/products/:id` | Public              |
+| PATCH  | `/api/v1/marketplace/products/:id` | FARMER, COOPERATIVE |
+| DELETE | `/api/v1/marketplace/products/:id` | FARMER, COOPERATIVE |
+
+### Marketplace Orders
+
+| Method | Endpoint                                | Access              |
+| ------ | --------------------------------------- | ------------------- |
+| POST   | `/api/v1/marketplace/orders`            | BUYER               |
+| GET    | `/api/v1/marketplace/orders/purchases`  | BUYER               |
+| GET    | `/api/v1/marketplace/orders/sales`      | FARMER, COOPERATIVE |
+| GET    | `/api/v1/marketplace/orders/:id`        | BUYER               |
+| PATCH  | `/api/v1/marketplace/orders/:id/status` | FARMER, COOPERATIVE |
+
+### Market Prices
+
+| Method | Endpoint                    | Access                                                                |
+| ------ | --------------------------- | --------------------------------------------------------------------- |
+| GET    | `/api/v1/market-prices`     | Public                                                                |
+| GET    | `/api/v1/market-prices/:id` | Public                                                                |
+| POST   | `/api/v1/market-prices`     | REGIONAL_ADMIN, NATIONAL_ADMIN, AGRICULTURAL_EXPERT, EXTENSION_WORKER |
+| PATCH  | `/api/v1/market-prices/:id` | REGIONAL_ADMIN, NATIONAL_ADMIN, AGRICULTURAL_EXPERT, EXTENSION_WORKER |
+| DELETE | `/api/v1/market-prices/:id` | REGIONAL_ADMIN, NATIONAL_ADMIN, AGRICULTURAL_EXPERT, EXTENSION_WORKER |
+
+### Agricultural Inputs
+
+| Method | Endpoint                                 | Access              |
+| ------ | ---------------------------------------- | ------------------- |
+| GET    | `/api/v1/agricultural-inputs`            | Public              |
+| GET    | `/api/v1/agricultural-inputs/my`         | FARMER, COOPERATIVE |
+| GET    | `/api/v1/agricultural-inputs/:id`        | Public              |
+| POST   | `/api/v1/agricultural-inputs`            | FARMER, COOPERATIVE |
+| PATCH  | `/api/v1/agricultural-inputs/:id`        | FARMER, COOPERATIVE |
+| PATCH  | `/api/v1/agricultural-inputs/:id/status` | FARMER, COOPERATIVE |
+| DELETE | `/api/v1/agricultural-inputs/:id`        | FARMER, COOPERATIVE |
+
+### Crop Reports
+
+| Method | Endpoint                          | Access                                                                |
+| ------ | --------------------------------- | --------------------------------------------------------------------- |
+| POST   | `/api/v1/crop-reports`            | FARMER                                                                |
+| GET    | `/api/v1/crop-reports/my`         | FARMER                                                                |
+| GET    | `/api/v1/crop-reports`            | AGRICULTURAL_EXPERT, EXTENSION_WORKER, REGIONAL_ADMIN, NATIONAL_ADMIN |
+| GET    | `/api/v1/crop-reports/:id`        | AGRICULTURAL_EXPERT, EXTENSION_WORKER, REGIONAL_ADMIN, NATIONAL_ADMIN |
+| PATCH  | `/api/v1/crop-reports/:id/review` | AGRICULTURAL_EXPERT, EXTENSION_WORKER, REGIONAL_ADMIN, NATIONAL_ADMIN |
+
+### Crop Recommendations
+
+| Method | Endpoint                                 | Access |
+| ------ | ---------------------------------------- | ------ |
+| GET    | `/api/v1/crop-recommendations/crops`     | Public |
+| GET    | `/api/v1/crop-recommendations/crops/:id` | Public |
+| POST   | `/api/v1/crop-recommendations/analyze`   | FARMER |
+
+### Extension Services
+
+| Method | Endpoint                                          | Access                                                                |
+| ------ | ------------------------------------------------- | --------------------------------------------------------------------- |
+| POST   | `/api/v1/extension-services/requests`             | FARMER                                                                |
+| GET    | `/api/v1/extension-services/requests/my`          | FARMER                                                                |
+| GET    | `/api/v1/extension-services/requests`             | AGRICULTURAL_EXPERT, EXTENSION_WORKER, REGIONAL_ADMIN, NATIONAL_ADMIN |
+| PATCH  | `/api/v1/extension-services/requests/:id/assign`  | AGRICULTURAL_EXPERT, EXTENSION_WORKER                                 |
+| PATCH  | `/api/v1/extension-services/requests/:id/respond` | AGRICULTURAL_EXPERT, EXTENSION_WORKER                                 |
+| PATCH  | `/api/v1/extension-services/requests/:id/close`   | FARMER                                                                |
+
+### Cooperatives
+
+| Method | Endpoint                                      | Access        |
+| ------ | --------------------------------------------- | ------------- |
+| POST   | `/api/v1/cooperatives`                        | COOPERATIVE   |
+| GET    | `/api/v1/cooperatives`                        | Authenticated |
+| GET    | `/api/v1/cooperatives/my`                     | COOPERATIVE   |
+| GET    | `/api/v1/cooperatives/memberships/my`         | FARMER        |
+| POST   | `/api/v1/cooperatives/memberships`            | FARMER        |
+| PATCH  | `/api/v1/cooperatives/memberships/:id/leave`  | FARMER        |
+| GET    | `/api/v1/cooperatives/:id/memberships`        | COOPERATIVE   |
+| PATCH  | `/api/v1/cooperatives/memberships/:id/review` | COOPERATIVE   |
+| GET    | `/api/v1/cooperatives/:id`                    | Authenticated |
+| PATCH  | `/api/v1/cooperatives/:id`                    | COOPERATIVE   |
+
+### Transport and Logistics
+
+| Method | Endpoint                                          | Access              |
+| ------ | ------------------------------------------------- | ------------------- |
+| POST   | `/api/v1/transport/providers`                     | TRANSPORT_PROVIDER  |
+| GET    | `/api/v1/transport/providers/my`                  | TRANSPORT_PROVIDER  |
+| GET    | `/api/v1/transport/providers/available`           | Public              |
+| PATCH  | `/api/v1/transport/providers/my`                  | TRANSPORT_PROVIDER  |
+| PATCH  | `/api/v1/transport/providers/my/availability`     | TRANSPORT_PROVIDER  |
+| POST   | `/api/v1/transport/providers/requests`            | FARMER, COOPERATIVE |
+| GET    | `/api/v1/transport/providers/requests/my`         | FARMER, COOPERATIVE |
+| GET    | `/api/v1/transport/providers/requests/available`  | TRANSPORT_PROVIDER  |
+| GET    | `/api/v1/transport/providers/requests/assigned`   | TRANSPORT_PROVIDER  |
+| PATCH  | `/api/v1/transport/providers/requests/:id/status` | TRANSPORT_PROVIDER  |
+| PATCH  | `/api/v1/transport/providers/requests/:id/cancel` | FARMER, COOPERATIVE |
+
+### Weather Intelligence
+
+| Method | Endpoint                             | Access                                                                |
+| ------ | ------------------------------------ | --------------------------------------------------------------------- |
+| GET    | `/api/v1/weather/forecast`           | Public                                                                |
+| GET    | `/api/v1/weather/advisories`         | Public                                                                |
+| POST   | `/api/v1/weather/advisories/publish` | REGIONAL_ADMIN, NATIONAL_ADMIN, AGRICULTURAL_EXPERT, EXTENSION_WORKER |
+
+### Community Announcements
+
+| Method | Endpoint                                      | Access                     |
+| ------ | --------------------------------------------- | -------------------------- |
+| GET    | `/api/v1/community/announcements`             | Public                     |
+| POST   | `/api/v1/community/announcements`             | Announcement creator roles |
+| GET    | `/api/v1/community/announcements/my`          | Announcement creator roles |
+| PATCH  | `/api/v1/community/announcements/:id`         | Announcement creator roles |
+| PATCH  | `/api/v1/community/announcements/:id/publish` | Announcement creator roles |
+| PATCH  | `/api/v1/community/announcements/:id/archive` | Announcement creator roles |
+
+Announcement creator roles:
+`REGIONAL_ADMIN`, `NATIONAL_ADMIN`, `AGRICULTURAL_EXPERT`, `EXTENSION_WORKER`, `COOPERATIVE`.
+
+### Notifications
+
+| Method | Endpoint                             | Access                         |
+| ------ | ------------------------------------ | ------------------------------ |
+| POST   | `/api/v1/notifications`              | REGIONAL_ADMIN, NATIONAL_ADMIN |
+| GET    | `/api/v1/notifications/my`           | Authenticated                  |
+| GET    | `/api/v1/notifications/unread-count` | Authenticated                  |
+| PATCH  | `/api/v1/notifications/read-all`     | Authenticated                  |
+| PATCH  | `/api/v1/notifications/:id/read`     | Authenticated                  |
+| DELETE | `/api/v1/notifications/:id`          | Authenticated                  |
+
+### AI Assistant
+
+All endpoints require the `FARMER` role.
+
+| Method | Endpoint                                 | Access |
+| ------ | ---------------------------------------- | ------ |
+| POST   | `/api/v1/ai-assistant/ask`               | FARMER |
+| GET    | `/api/v1/ai-assistant/conversations`     | FARMER |
+| GET    | `/api/v1/ai-assistant/conversations/:id` | FARMER |
+
+### Analytics
+
+All endpoints require the `NATIONAL_ADMIN` role.
+
+| Method | Endpoint                                    | Access         |
+| ------ | ------------------------------------------- | -------------- |
+| GET    | `/api/v1/analytics/overview`                | NATIONAL_ADMIN |
+| GET    | `/api/v1/analytics/orders`                  | NATIONAL_ADMIN |
+| GET    | `/api/v1/analytics/crop-reports`            | NATIONAL_ADMIN |
+| GET    | `/api/v1/analytics/cooperative-memberships` | NATIONAL_ADMIN |
+
+### Image Uploads
+
+| Method | Endpoint                    | Access        |
+| ------ | --------------------------- | ------------- |
+| POST   | `/api/v1/uploads/image`     | Authenticated |
+| GET    | `/api/v1/uploads/:filename` | Authenticated |
+
+### General
+
+| Method | Endpoint  | Access        |
+| ------ | --------- | ------------- |
+| GET    | `/api/v1` | Authenticated |
+
+### API Documentation
+
+Swagger UI is available at:
+
+`/api/v1/docs`
+
+Swagger is disabled in production.
+
+### Authentication Notes
+
+- Protected endpoints require a valid JWT access token in the `Authorization: Bearer <token>` header.
+- Public endpoints do not require authentication.
+- Role-restricted endpoints require one of the specified user roles.
+- Endpoints marked `Authenticated` require a valid token but do not declare a specific role restriction.
+- Resource ownership and business rules may impose additional restrictions beyond the role requirements listed above.
