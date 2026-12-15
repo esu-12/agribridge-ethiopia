@@ -1,13 +1,13 @@
-
 import {
+  ArrayMaxSize,
   IsArray,
-  IsLatitude,
-  IsLongitude,
   IsNumber,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import {
@@ -22,6 +22,7 @@ export class CreateFarmDto {
     maxLength: 100,
   })
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   name: string;
 
@@ -83,7 +84,9 @@ export class CreateFarmDto {
   })
   @IsOptional()
   @Type(() => Number)
-  @IsLatitude()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
   latitude?: number;
 
   @ApiPropertyOptional({
@@ -94,7 +97,9 @@ export class CreateFarmDto {
   })
   @IsOptional()
   @Type(() => Number)
-  @IsLongitude()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
   longitude?: number;
 
   @ApiPropertyOptional({
@@ -104,6 +109,8 @@ export class CreateFarmDto {
   })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(20)
   @IsString({ each: true })
+  @MinLength(1, { each: true })
   crops?: string[];
 }

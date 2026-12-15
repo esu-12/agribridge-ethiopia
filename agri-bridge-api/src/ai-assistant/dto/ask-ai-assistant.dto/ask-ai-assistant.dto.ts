@@ -46,6 +46,7 @@ export class AskAiAssistantDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   cropName?: string;
 
@@ -56,6 +57,7 @@ export class AskAiAssistantDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   region?: string;
 
@@ -66,6 +68,7 @@ export class AskAiAssistantDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(1000)
   additionalContext?: string;
 }

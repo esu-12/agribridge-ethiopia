@@ -11,6 +11,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ArrayMaxSize,
 } from 'class-validator';
 
 import { VehicleType } from '../entities/transport-provider.entity';
@@ -55,5 +56,6 @@ export class CreateTransportProviderDto {
   @IsString({ each: true })
   @MinLength(2, { each: true })
   @MaxLength(100, { each: true })
+  @ArrayMaxSize(20)
   serviceRegions: string[];
 }

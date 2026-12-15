@@ -1,4 +1,3 @@
-
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -9,6 +8,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import {
   ApiProperty,
@@ -19,19 +19,23 @@ export class CropRecommendationQueryDto {
   @ApiProperty({
     description: 'Region where the farm is located.',
     example: 'Oromia',
+    minLength: 2,
     maxLength: 100,
   })
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   region: string;
 
   @ApiPropertyOptional({
     description: 'Zone where the farm is located.',
     example: 'East Shewa',
+    minLength: 2,
     maxLength: 100,
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   zone?: string;
 

@@ -52,6 +52,7 @@ export class CreateDeliveryRequestDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   pickupZone?: string;
 
@@ -61,6 +62,7 @@ export class CreateDeliveryRequestDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(5)
   @MaxLength(1000)
   pickupAddress?: string;
 
@@ -80,6 +82,7 @@ export class CreateDeliveryRequestDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   destinationZone?: string;
 
@@ -89,6 +92,7 @@ export class CreateDeliveryRequestDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(5)
   @MaxLength(1000)
   destinationAddress?: string;
 
@@ -105,6 +109,7 @@ export class CreateDeliveryRequestDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(3000)
   notes?: string;
 }

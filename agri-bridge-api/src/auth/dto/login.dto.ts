@@ -2,6 +2,7 @@
 import {
   IsEmail,
   IsString,
+  MinLength,
   MaxLength,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
@@ -22,6 +23,7 @@ export class LoginDto {
     writeOnly: true,
   })
   @IsString()
+  @MinLength(1)
   @MaxLength(128)
   password: string;
 }

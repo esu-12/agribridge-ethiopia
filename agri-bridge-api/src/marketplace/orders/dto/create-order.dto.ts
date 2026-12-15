@@ -1,4 +1,3 @@
-
 import {
   IsNumber,
   IsOptional,
@@ -6,6 +5,7 @@ import {
   IsUUID,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -33,6 +33,7 @@ export class CreateOrderDto {
     maxLength: 100,
   })
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   deliveryRegion: string;
 
@@ -43,6 +44,7 @@ export class CreateOrderDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   deliveryZone?: string;
 
@@ -53,6 +55,7 @@ export class CreateOrderDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(5)
   @MaxLength(1000)
   deliveryAddress?: string;
 
@@ -63,6 +66,7 @@ export class CreateOrderDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(2)
   @MaxLength(2000)
   notes?: string;
 }

@@ -31,6 +31,7 @@ export class CreateNotificationDto {
     maxLength: 150,
   })
   @IsString()
+  @MinLength(2)
   @MaxLength(150)
   title: string;
 

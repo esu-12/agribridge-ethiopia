@@ -1,10 +1,10 @@
-
 import {
   IsNumber,
   IsOptional,
   IsString,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -12,16 +12,19 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class CreateProductDto {
   @ApiProperty({ description: 'Name of the agricultural product.', example: 'Red Teff', maxLength: 150 })
   @IsString()
+  @MinLength(2)
   @MaxLength(150)
   name: string;
 
   @ApiProperty({ description: 'Detailed product description.', example: 'Clean, high-quality red teff harvested this season.', maxLength: 2000 })
   @IsString()
+  @MinLength(10)
   @MaxLength(2000)
   description: string;
 
   @ApiProperty({ description: 'Product category.', example: 'Grains', maxLength: 100 })
   @IsString()
+  @MinLength(2)
   @MaxLength(100)
   category: string;
 
@@ -31,8 +34,13 @@ export class CreateProductDto {
   @Min(0.01)
   quantity: number;
 
-  @ApiProperty({ description: 'Unit used to measure the product.', example: 'kg', maxLength: 30 })
+  @ApiProperty({
+    description: 'Unit used to measure the product.',
+    example: 'kg',
+    maxLength: 30,
+  })
   @IsString()
+  @MinLength(1)
   @MaxLength(30)
   unit: string;
 
