@@ -18,6 +18,7 @@ import { UpdateCommunityAnnouncementDto } from './dto/update-community-announcem
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../users/entities/user.entity';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -34,6 +35,7 @@ const ANNOUNCEMENT_CREATORS = [
   UserRole.COOPERATIVE,
 ];
 
+@ApiBearerAuth('JWT-auth')
 @Controller('community/announcements')
 export class CommunityController {
   constructor(
