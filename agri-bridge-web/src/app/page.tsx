@@ -3,28 +3,16 @@
 
 import { useEffect, useState } from "react";
 import {
-  Activity,
-  Bell,
-  ChevronDown,
   CloudSun,
-  Home,
-  Leaf,
-  LogOut,
-  Menu,
   MessageSquare,
-  Search,
   ShoppingBag,
   Sprout,
   Tractor,
-  TrendingUp,
-  Users,
-  X,
 } from "lucide-react";
 
-import AuthGuard from "@/components/auth-guard";
 import { apiRequest } from "@/lib/api-client";
+import DashboardLayout from "@/components/layout/dashboard-layout";
 
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 type FarmerProfile = {
   id: string;
@@ -51,17 +39,10 @@ type Farm = {
 type SessionUser = {
   fullName?: string;
   email?: string;
+  roles?: string[];
 };
 
-const navigation = [
-  { label: "Overview", icon: Home, active: true },
-  { label: "My Farms", icon: Sprout },
-  { label: "Marketplace", icon: ShoppingBag },
-  { label: "Market Prices", icon: TrendingUp },
-  { label: "Crop Reports", icon: Activity },
-  { label: "Agricultural Services", icon: Tractor },
-  { label: "Community", icon: Users },
-];
+
 
 const marketPrices = [
   {
@@ -104,12 +85,11 @@ function buildLocation(
 }
 
 export default function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
 
   const [profile, setProfile] = useState<FarmerProfile | null>(null);
   const [farms, setFarms] = useState<Farm[]>([]);
-  const [farmerName, setFarmerName] = useState("Farmer");
+  const [farmerName, setFarmerName] = useState("User");
+  const [isFarmer, setIsFarmer] = useState(false);
 
   const [loadingFarmerData, setLoadingFarmerData] = useState(true);
   const [farmerDataError, setFarmerDataError] = useState("");
@@ -121,12 +101,21 @@ export default function HomePage() {
       try {
         const storedUser = sessionStorage.getItem("user");
 
-        if (storedUser) {
-          const user: SessionUser = JSON.parse(storedUser);
+        if (!storedUser) {
+          return;
+        }
 
-          if (active && user.fullName) {
-            setFarmerName(user.fullName);
-          }
+        const user: SessionUser = JSON.parse(storedUser);
+        const isFarmerAccount = user.roles?.includes("FARMER") ?? false;
+
+        if (active) {
+          setFarmerName(user.fullName || "User");
+          setIsFarmer(isFarmerAccount);
+        }
+
+        // Only farmer accounts may load farmer-specific information.
+        if (!isFarmerAccount) {
+          return;
         }
 
         const [profileResponse, farmsResponse] = await Promise.all([
@@ -221,198 +210,10 @@ export default function HomePage() {
       ? "Profile only"
       : "Not registered";
 
-  // Logout.
-  async function handleLogout() {
-    if (loggingOut) return;
-
-    setLoggingOut(true);
-
-    const refreshToken = sessionStorage.getItem("refreshToken");
-
-    try {
-      if (API_URL && refreshToken) {
-        await fetch(`${API_URL.replace(/\/+$/, "")}/auth/logout`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
-      }
-    } catch {
-      // Continue with local logout if the API is unavailable.
-    } finally {
-      sessionStorage.removeItem("accessToken");
-      sessionStorage.removeItem("refreshToken");
-      sessionStorage.removeItem("user");
-
-      window.location.replace("/login");
-    }
-  }
 
   return (
-    <AuthGuard>
-      <div className="min-h-screen bg-[#f5f7f2] text-slate-800">
-        {/* Mobile navigation overlay */}
-        {menuOpen && (
-          <button
-            aria-label="Close navigation"
-            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-            onClick={() => setMenuOpen(false)}
-          />
-        )}
-
-        {/* Sidebar */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#173f2b] text-white transition-transform lg:translate-x-0 ${
-            menuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-white/10 p-2">
-                <Leaf size={25} />
-              </div>
-
-              <div>
-                <p className="text-xl font-bold tracking-tight">
-                  AgriBridge
-                </p>
-                <p className="text-xs text-green-200">Ethiopia</p>
-              </div>
-            </div>
-
-            <button
-              aria-label="Close menu"
-              className="lg:hidden"
-              onClick={() => setMenuOpen(false)}
-            >
-              <X size={22} />
-            </button>
-          </div>
-
-          <div className="px-4 py-6">
-            <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-green-200/70">
-              Main menu
-            </p>
-
-            <nav className="space-y-1">
-              {navigation.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <button
-                    key={item.label}
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${
-                      item.active
-                        ? "bg-[#d8edb5] font-semibold text-[#173f2b]"
-                        : "text-green-50/85 hover:bg-white/10"
-                    }`}
-                  >
-                    <Icon size={19} />
-                    {item.label}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="mt-auto p-4">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <div className="mb-2 flex items-center gap-2 text-green-200">
-                <CloudSun size={20} />
-                <span className="text-sm font-semibold">
-                  Farming insights
-                </span>
-              </div>
-
-              <p className="text-xs leading-5 text-green-50/75">
-                Stay informed about market conditions and agricultural updates
-                in your area.
-              </p>
-            </div>
-
-            <p className="mt-5 text-center text-xs text-green-200/50">
-              AgriBridge Ethiopia © 2026
-            </p>
-          </div>
-        </aside>
-
-        {/* Main content */}
-        <main className="min-h-screen lg:ml-64">
-          {/* Header */}
-          <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
-            <div className="flex items-center gap-3">
-              <button
-                aria-label="Open navigation"
-                className="rounded-lg p-2 hover:bg-slate-100 lg:hidden"
-                onClick={() => setMenuOpen(true)}
-              >
-                <Menu size={23} />
-              </button>
-
-              <div>
-                <p className="text-sm text-slate-500">Farmer workspace</p>
-                <h1 className="text-lg font-bold text-slate-900">
-                  Dashboard
-                </h1>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 sm:gap-5">
-              <button
-                aria-label="Search"
-                className="hidden rounded-full p-2 text-slate-500 hover:bg-slate-100 sm:block"
-              >
-                <Search size={20} />
-              </button>
-
-              <button
-                aria-label="Notifications"
-                className="relative rounded-full p-2 text-slate-500 hover:bg-slate-100"
-              >
-                <Bell size={21} />
-                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500" />
-              </button>
-
-              <div className="flex items-center gap-2 border-l border-slate-200 pl-3 sm:pl-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e4efda] font-bold text-[#285c36]">
-                  {farmerName
-                    .split(" ")
-                    .filter(Boolean)
-                    .map((part) => part[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
-
-                <div className="hidden sm:block">
-                  <p className="text-sm font-semibold">{farmerName}</p>
-                  <p className="text-xs text-slate-500">Farmer account</p>
-                </div>
-
-                <ChevronDown
-                  size={16}
-                  className="hidden text-slate-400 sm:block"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <LogOut size={17} />
-                <span className="hidden sm:inline">
-                  {loggingOut ? "Signing out..." : "Logout"}
-                </span>
-              </button>
-            </div>
-          </header>
-
-          <div className="mx-auto max-w-7xl space-y-7 p-4 sm:p-8">
+    <DashboardLayout title="Dashboard">
+      <div className="mx-auto max-w-7xl space-y-7">
             {/* Welcome section */}
             <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
@@ -437,7 +238,9 @@ export default function HomePage() {
             </section>
 
             {/* Summary cards */}
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <section className={`grid gap-4 sm:grid-cols-2 ${isFarmer ? "xl:grid-cols-4" : "xl:grid-cols-2"}`}>
+              {isFarmer && (
+                <>
               <SummaryCard
                 title="Registered Farms"
                 value={
@@ -460,6 +263,8 @@ export default function HomePage() {
                 color="blue"
               />
 
+                </>
+              )}
               <SummaryCard
                 title="Marketplace"
                 value="Explore"
@@ -478,7 +283,8 @@ export default function HomePage() {
             </section>
 
             {/* Farm and updates */}
-            <section className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+            <section className={`grid gap-6 ${isFarmer ? "xl:grid-cols-[1.5fr_1fr]" : ""}`}>
+              {isFarmer && (
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -542,6 +348,7 @@ export default function HomePage() {
                 )}
               </div>
 
+              )}
               {/* Farm updates */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex items-center gap-2">
@@ -551,7 +358,7 @@ export default function HomePage() {
 
                   <div>
                     <h3 className="font-bold text-slate-900">
-                      Farm updates
+                      {isFarmer ? "Farm updates" : "AgriBridge updates"}
                     </h3>
                     <p className="text-xs text-slate-500">Your local area</p>
                   </div>
@@ -565,7 +372,7 @@ export default function HomePage() {
 
                   <UpdateItem
                     title="Crop health"
-                    description="Submit crop reports to track field issues."
+                    description={isFarmer ? "Submit crop reports to track field issues." : "Explore agricultural information and services."}
                   />
 
                   <UpdateItem
@@ -642,9 +449,7 @@ export default function HomePage() {
               agricultural services
             </footer>
           </div>
-        </main>
-      </div>
-    </AuthGuard>
+    </DashboardLayout>
   );
 }
 

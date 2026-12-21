@@ -54,7 +54,7 @@ export default function AuthGuard({
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f5f7f2] px-4">
         <p className="text-center text-sm text-red-700">
-          We couldn't verify your session. Please check your connection and
+          We couldn&apos;t verify your session. Please check your connection and
           try again.
         </p>
       </main>

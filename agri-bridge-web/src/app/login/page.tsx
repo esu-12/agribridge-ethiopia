@@ -1,11 +1,9 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Leaf, Lock, Mail, ArrowRight } from "lucide-react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { login } from "@/lib/services/auth.service";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -19,36 +17,13 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      if (!API_URL) {
-        throw new Error("API configuration is missing.");
-      }
-
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Login failed. Check your email and password.",
-        );
-      }
-
-      // Temporary session storage until we implement the full
-      // authentication and refresh-token lifecycle.
-      sessionStorage.setItem("accessToken", data.accessToken);
-      sessionStorage.setItem("refreshToken", data.refreshToken);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
-
-      window.location.href = "/";
+      await login(email.trim(), password);
+      window.location.replace("/");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to connect to the server.",
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to the server.",
       );
     } finally {
       setLoading(false);

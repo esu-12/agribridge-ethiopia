@@ -1,15 +1,18 @@
-
 import {
   IsEmail,
+  IsIn,
+  IsOptional,
   IsString,
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { UserRole } from '../../users/entities/user.entity';
 
 export class RegisterDto {
   @ApiProperty({
-    description: 'Full name of the farmer.',
+    description: 'Full name of the user.',
     example: 'Abebe Kebede',
     minLength: 2,
     maxLength: 100,
@@ -39,4 +42,13 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(128)
   password: string;
+
+  @ApiPropertyOptional({
+    description: 'Public registration role. Only FARMER and BUYER are allowed.',
+    enum: [UserRole.FARMER, UserRole.BUYER],
+    default: UserRole.FARMER,
+  })
+  @IsOptional()
+  @IsIn([UserRole.FARMER, UserRole.BUYER])
+  role?: UserRole.FARMER | UserRole.BUYER;
 }

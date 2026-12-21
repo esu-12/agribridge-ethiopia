@@ -41,6 +41,7 @@ import { CommunityModule } from './community/community.module';
 import { WeatherModule } from './weather/weather.module';
 import { CropRecommendationsModule } from './crop-recommendations/crop-recommendations.module';
 import { UploadsModule } from './uploads/uploads.module';
+import { ProfessionalApplicationsModule } from './professional-applications/professional-applications.module';
 
 @Module({
   imports: [
@@ -67,7 +68,7 @@ import { UploadsModule } from './uploads/uploads.module';
           .default('http://localhost:3000'),
 
         AI_PROVIDER: Joi.string()
-          .valid('mock', 'openai')
+          .valid('mock', 'openai', 'gemini')
           .default('mock'),
 
         OPENAI_API_KEY: Joi.string().when('AI_PROVIDER', {
@@ -80,6 +81,21 @@ import { UploadsModule } from './uploads/uploads.module';
         OPENAI_MODEL: Joi.string().default('gpt-6-luna'),
 
         OPENAI_TIMEOUT_MS: Joi.number()
+          .integer()
+          .min(1000)
+          .max(60000)
+          .default(20000),
+
+        GEMINI_API_KEY: Joi.string().when('AI_PROVIDER', {
+          is: 'gemini',
+          // oxlint-disable-next-line unicorn/no-thenable -- Joi uses "then" as a conditional schema keyword.
+          then: Joi.string().required().min(1),
+          otherwise: Joi.string().allow('').default(''),
+        }),
+
+        GEMINI_MODEL: Joi.string().default('gemini-3.8-flash'),
+
+        GEMINI_TIMEOUT_MS: Joi.number()
           .integer()
           .min(1000)
           .max(60000)
@@ -112,6 +128,7 @@ import { UploadsModule } from './uploads/uploads.module';
     WeatherModule,
     CropRecommendationsModule,
     UploadsModule,
+    ProfessionalApplicationsModule,
   ],
 
   controllers: [AppController],
